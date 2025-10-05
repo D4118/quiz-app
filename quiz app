@@ -1,0 +1,122 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# ---------------- QUESTIONS ----------------
+questions = [
+    {"question": "What is the capital of India?", "options": ["Delhi", "Mumbai", "Kolkata", "Chennai"], "answer": "Delhi"},
+    {"question": "Which language is primarily used for web development?", "options": ["Python", "HTML", "C++", "Java"], "answer": "HTML"},
+    {"question": "What is 5 + 7?", "options": ["10", "11", "12", "13"], "answer": "12"},
+    {"question": "Which planet is known as the Red Planet?", "options": ["Earth", "Mars", "Jupiter", "Venus"], "answer": "Mars"},
+    {"question": "What does CPU stand for?", "options": ["Central Process Unit", "Central Processing Unit", "Computer Personal Unit", "Central Power Unit"], "answer": "Central Processing Unit"},
+    {"question": "Which is a programming language?", "options": ["HTML", "CSS", "Python", "Photoshop"], "answer": "Python"},
+    {"question": "Which is the largest ocean?", "options": ["Atlantic", "Indian", "Arctic", "Pacific"], "answer": "Pacific"},
+    {"question": "Which gas do humans need to breathe?", "options": ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], "answer": "Oxygen"},
+    {"question": "Who developed Python?", "options": ["Guido van Rossum", "Dennis Ritchie", "James Gosling", "Bjarne Stroustrup"], "answer": "Guido van Rossum"},
+    {"question": "Which element has symbol 'O'?", "options": ["Gold", "Oxygen", "Iron", "Helium"], "answer": "Oxygen"},
+    {"question": "Which is the smallest planet?", "options": ["Mars", "Venus", "Mercury", "Earth"], "answer": "Mercury"},
+    {"question": "What is 15 * 3?", "options": ["45", "35", "50", "40"], "answer": "45"},
+    {"question": "Which planet is called the Morning Star?", "options": ["Venus", "Mars", "Jupiter", "Mercury"], "answer": "Venus"},
+    {"question": "Which device is used to measure temperature?", "options": ["Barometer", "Thermometer", "Hygrometer", "Anemometer"], "answer": "Thermometer"},
+    {"question": "What is the main ingredient in bread?", "options": ["Rice", "Wheat", "Corn", "Oats"], "answer": "Wheat"},
+]
+
+# ---------------- VARIABLES ----------------
+current_question = 0
+user_answers = [None] * len(questions)
+check_vars = []
+
+# ---------------- FUNCTIONS ----------------
+def load_question():
+    global check_vars
+    question_label.config(text=f"Q{current_question+1}. {questions[current_question]['question']}")
+    
+    # Clear previous checkboxes
+    for cb in option_checks:
+        cb.destroy()
+    option_checks.clear()
+    check_vars = []
+    
+    # Create new checkboxes
+    for option in questions[current_question]["options"]:
+        var = tk.IntVar()
+        cb = tk.Checkbutton(root, text=option, variable=var, 
+                            onvalue=1, offvalue=0, font=("Arial", 12),
+                            bg="white", activebackground="white",
+                            selectcolor="blue", command=lambda v=var: update_color(v))
+        cb.pack(anchor="w")
+        option_checks.append(cb)
+        check_vars.append(var)
+    
+    # Set previous selection if exists
+    if user_answers[current_question] is not None:
+        for i, option in enumerate(questions[current_question]["options"]):
+            if option == user_answers[current_question]:
+                check_vars[i].set(1)
+
+    progress_label.config(text=f"Question {current_question+1} of {len(questions)}")
+    feedback_label.config(text="")
+
+def update_color(var):
+    # Only the clicked checkbox turns blue (handled by selectcolor)
+    pass
+
+def next_question():
+    global current_question
+    selected = None
+    for i, var in enumerate(check_vars):
+        if var.get() == 1:
+            selected = questions[current_question]["options"][i]
+            break
+    if selected is None:
+        messagebox.showwarning("Warning", "Please select an option!")
+        return
+    user_answers[current_question] = selected
+    if current_question < len(questions)-1:
+        current_question += 1
+        load_question()
+    else:
+        calculate_score()
+
+def prev_question():
+    global current_question
+    if current_question > 0:
+        current_question -= 1
+        load_question()
+
+def calculate_score():
+    score = 0
+    for i, ans in enumerate(user_answers):
+        if ans == questions[i]["answer"]:
+            score += 1
+    messagebox.showinfo("Quiz Completed", f"Your Score: {score} / {len(questions)}")
+    root.destroy()
+
+# ---------------- GUI ----------------
+root = tk.Tk()
+root.title("Multiple Choice Quiz")
+root.geometry("600x500")
+
+question_label = tk.Label(root, text="", font=("Arial", 14), wraplength=550)
+question_label.pack(pady=20)
+
+option_checks = []
+
+progress_label = tk.Label(root, text="", font=("Arial", 10))
+progress_label.pack(pady=5)
+
+feedback_label = tk.Label(root, text="", font=("Arial", 12))
+feedback_label.pack(pady=5)
+
+btn_frame = tk.Frame(root)
+btn_frame.pack(pady=20)
+
+prev_btn = tk.Button(btn_frame, text="Previous", command=prev_question, width=10)
+prev_btn.grid(row=0, column=0, padx=10)
+
+next_btn = tk.Button(btn_frame, text="Next", command=next_question, width=10)
+next_btn.grid(row=0, column=1, padx=10)
+
+load_question()
+root.mainloop()
+
+# ---------------- QUESTIONS ----------------
